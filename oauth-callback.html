@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanekawa Catalog Publisher — OAuth callback</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 560px; padding: 0 1rem; color: #1a1a1a; }
+  .card { border: 1px solid #ddd; border-radius: 12px; padding: 1.5rem; }
+  code { background: #f3f3f3; padding: .15rem .4rem; border-radius: 6px; }
+  button { margin-top: 1rem; padding: .6rem 1.2rem; border-radius: 999px; border: 0; background: #e60023; color: #fff; font-size: 1rem; cursor: pointer; }
+  .note { color: #555; font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Authorization received</h1>
+  <p id="status">Reading authorization code…</p>
+  <p>Code (masked): <code id="masked">—</code></p>
+  <button id="copy" type="button">Copy code for token exchange</button>
+  <p class="note">The full code is never displayed on screen. It is single-use
+  and expires quickly; paste it into the demo terminal prompt to exchange it
+  for an access token. This page is static — no code is stored or sent anywhere.</p>
+</div>
+<script>
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var code = params.get('code') || '';
+    var state = params.get('state') || '';
+    var status = document.getElementById('status');
+    var masked = document.getElementById('masked');
+    if (!code) {
+      status.textContent = 'No authorization code found in the URL. Restart the OAuth flow.';
+      document.getElementById('copy').disabled = true;
+      return;
+    }
+    status.textContent = 'Pinterest redirected back with an authorization code'
+      + (state ? ' (state: ' + state + ')' : '') + '.';
+    masked.textContent = code.slice(0, 4) + '… (' + code.length + ' chars, masked)';
+    document.getElementById('copy').addEventListener('click', function () {
+      navigator.clipboard.writeText(code).then(function () {
+        status.textContent = 'Code copied. Paste it into the demo terminal (hidden prompt).';
+      });
+    });
+    // Remove the code from the visible URL bar after load.
+    history.replaceState(null, '', window.location.pathname);
+  })();
+</script>
+</body>
+</html>
